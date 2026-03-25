@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#db7706",
+                        "background-light": "#f8f7f5",
+                        "background-dark": "#231a0f",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<title>Dhwaara Interiors Dashboard</title>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+<!-- Header -->
+<header class="flex items-center justify-between p-4 bg-background-light dark:bg-background-dark sticky top-0 z-10">
+<div class="flex items-center gap-2">
+<div class="bg-primary text-white p-1.5 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-2xl">chair</span>
+</div>
+<h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Dhwaara Interiors</h1>
+</div>
+<div class="size-10 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm border-2 border-primary/20">
+            JD
+        </div>
+</header>
+<main class="flex-1 px-4 pb-24 overflow-y-auto">
+<!-- Hero Banner -->
+<div class="mt-2 p-6 rounded-xl bg-gradient-to-br from-[#d97706] to-[#b45309] shadow-lg shadow-primary/20 relative overflow-hidden" data-alt="Amber gradient background pattern">
+<div class="relative z-10">
+<p class="text-white/80 text-sm font-medium">Dashboard</p>
+<h2 class="text-white text-2xl font-bold mt-1">Welcome, Jane</h2>
+<p class="text-white/90 text-sm mt-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">calendar_today</span>
+                    Wednesday, March 12
+                </p>
+</div>
+<div class="absolute -right-8 -bottom-8 opacity-10">
+<span class="material-symbols-outlined text-9xl">format_paint</span>
+</div>
+</div>
+<!-- Clock-In Widget -->
+<div class="mt-6 p-5 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700">
+<div class="flex flex-col items-center py-2">
+<p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Thu, Mar 12</p>
+<p class="text-4xl font-bold tracking-tighter text-slate-900 dark:text-slate-50 mt-1">10:45:22</p>
+<p class="text-xs text-slate-400 dark:text-slate-500 mt-1 uppercase tracking-widest font-semibold">Current Status: Out</p>
+</div>
+<div class="grid grid-cols-2 gap-3 mt-6">
+<button class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition-colors">
+<span class="material-symbols-outlined fill-1">play_arrow</span>
+<span>Clock In</span>
+</button>
+<button class="flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold py-3 rounded-xl transition-colors">
+<span class="material-symbols-outlined">stop</span>
+<span>Clock Out</span>
+</button>
+</div>
+</div>
+<!-- Horizontal Stats Row -->
+<div class="mt-6">
+<div class="flex overflow-x-auto gap-4 no-scrollbar pb-2">
+<div class="min-w-[160px] p-4 bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm flex flex-col gap-2">
+<span class="material-symbols-outlined text-primary bg-primary/10 size-10 rounded-lg flex items-center justify-center">person_off</span>
+<div>
+<p class="text-2xl font-bold text-slate-900 dark:text-slate-50">3</p>
+<p class="text-xs text-slate-500 dark:text-slate-400 font-medium">On Leave Today</p>
+</div>
+</div>
+<div class="min-w-[160px] p-4 bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm flex flex-col gap-2">
+<span class="material-symbols-outlined text-blue-500 bg-blue-500/10 size-10 rounded-lg flex items-center justify-center">home_work</span>
+<div>
+<p class="text-2xl font-bold text-slate-900 dark:text-slate-50">12</p>
+<p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Working Remotely</p>
+</div>
+</div>
+<div class="min-w-[160px] p-4 bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm flex flex-col gap-2">
+<span class="material-symbols-outlined text-purple-500 bg-purple-500/10 size-10 rounded-lg flex items-center justify-center">pending_actions</span>
+<div>
+<p class="text-2xl font-bold text-slate-900 dark:text-slate-50">8</p>
+<p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Active Tasks</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Birthdays Card -->
+<div class="mt-6 p-4 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700">
+<div class="flex items-center justify-between mb-4">
+<h3 class="font-bold text-slate-900 dark:text-slate-50">Birthdays This Month</h3>
+<span class="bg-primary/10 text-primary text-xs font-bold px-2 py-1 rounded-full">2 People</span>
+</div>
+<div class="space-y-3">
+<div class="flex items-center gap-3">
+<div class="size-10 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Profile photo of Sarah Miller" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAlg5xKOiDFpGXhVLprDM75t7d_bSCo5eT5vZ8EwGC8st9EjarujxRmsCRS1NHwE_EEij7zap0_3bttO45pfPGaWD0GRHsO0LQA0Tw13CSMe1aeSuqXg_wTmuvHaO4_E-OvldqD_r81tQWDCGjxYXqP3ZHwBJw_PeXalJqOC51KdoD0GJmeIfmlAhDIzujbqBfCQ5W_eUbhPJ6GWHqdimwPGiUvFDtFAL-7mHPt4oSp3Q4CS1XSZl_lYH-c9mZW9ptTitO-Lhgy7uc"/>
+</div>
+<div class="flex-1">
+<p class="text-sm font-semibold text-slate-900 dark:text-slate-50">Sarah Miller</p>
+<p class="text-xs text-slate-500 dark:text-slate-400">March 14 • Interior Designer</p>
+</div>
+<button class="material-symbols-outlined text-primary text-xl">celebration</button>
+</div>
+<div class="flex items-center gap-3 border-t border-slate-50 dark:border-slate-700 pt-3">
+<div class="size-10 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Profile photo of David Chen" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC5BkBc5a0i1I8ym8e4yqgHWd7JmxSmnUL-vDkR_WzKjOqq3umQkKpotYnVGZgD9vR4pHPZFeu2hRFGAYqZ0otBq8-0C-Kf1pnYnh7nN_dW2HFHGsn6sf3kmmGEdMFs8W0kGPUCVErLSHCw0Zo7g26wXqkdaR04WLPtlaH_Xi20Jt9-Rv_cTTXt17YuDTQCOr3jKrIBL58JbTSRcsy3dPmA7mqhXghSMBMU8lIyjsUXLfKCxKPKPPix72k1PFXbNSZpmPYvgIuKaXE"/>
+</div>
+<div class="flex-1">
+<p class="text-sm font-semibold text-slate-900 dark:text-slate-50">David Chen</p>
+<p class="text-xs text-slate-500 dark:text-slate-400">March 22 • Project Manager</p>
+</div>
+<button class="material-symbols-outlined text-primary text-xl">celebration</button>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Tab Bar -->
+<nav class="fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-background-dark/95 backdrop-blur-md border-t border-slate-100 dark:border-slate-800 px-2 pb-6 pt-2">
+<div class="max-w-lg mx-auto flex justify-around items-center">
+<a class="flex flex-col items-center gap-1 p-2 text-primary" href="#">
+<span class="material-symbols-outlined fill-1">home</span>
+<span class="text-[10px] font-bold">Home</span>
+</a>
+<a class="flex flex-col items-center gap-1 p-2 text-slate-400 dark:text-slate-500" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="text-[10px] font-medium">Me</span>
+</a>
+<a class="flex flex-col items-center gap-1 p-2 text-slate-400 dark:text-slate-500" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="text-[10px] font-medium">Team</span>
+</a>
+<a class="flex flex-col items-center gap-1 p-2 text-slate-400 dark:text-slate-500" href="#">
+<div class="relative">
+<span class="material-symbols-outlined">mail</span>
+<span class="absolute -top-1 -right-1 size-2 bg-red-500 rounded-full"></span>
+</div>
+<span class="text-[10px] font-medium">Inbox</span>
+</a>
+<a class="flex flex-col items-center gap-1 p-2 text-slate-400 dark:text-slate-500" href="#">
+<span class="material-symbols-outlined">checklist</span>
+<span class="text-[10px] font-medium">Tasks</span>
+</a>
+</div>
+</nav>
+<style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .fill-1 {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+</body></html>

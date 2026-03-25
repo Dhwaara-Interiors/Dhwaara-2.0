@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#db7706",
+                        "background-light": "#f8f7f5",
+                        "background-dark": "#231a0f",
+                    },
+                    fontFamily: {
+                        "display": ["Inter"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.75rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display antialiased flex items-center justify-center min-h-screen p-4">
+<div class="w-full max-w-md bg-white dark:bg-stone-900 rounded-xl shadow-xl overflow-hidden border border-primary/10">
+<!-- Top App Bar / Brand Header -->
+<div class="flex flex-col items-center pt-10 pb-6 px-6">
+<div class="bg-primary/10 p-3 rounded-full mb-4">
+<span class="material-symbols-outlined text-primary text-4xl">
+                    architecture
+                </span>
+</div>
+<h2 class="text-slate-900 dark:text-slate-100 text-2xl font-bold tracking-tight">Dhwaara Interiors</h2>
+</div>
+<!-- Hero/Context Image -->
+<div class="px-6">
+<div class="w-full h-40 bg-center bg-no-repeat bg-cover rounded-xl" data-alt="Modern minimalist interior design with wood accents" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAfo-TWvuNfWB4aaqTWwH5q0qPWIdFY4QIX2cNJjrFNUxzgS8XTw-qA61DfzNAxdybi3SveS_ymL0BaU_zzK5_28LuLpsMttVY5FOVeCzUQZjRaqbefJUpJ3GHWMspbva7atYKxBneo9AK73iYhA5ia1HuB8heZ009yLd2A10SItTAgrntpH0e5g73oJXmU5Ed2e3pWQ4TvqjzMLtqWGPsoJTffw8fa5l8_ilFbZLtROKbk3XGxjDU3XCfOi3-u-caue8sBiUJ8fq0");'>
+</div>
+</div>
+<!-- Login Form Container -->
+<div class="p-8">
+<div class="text-center mb-8">
+<h1 class="text-slate-900 dark:text-slate-100 text-3xl font-bold leading-tight mb-2">Sign In</h1>
+<p class="text-slate-500 dark:text-slate-400 text-base">Access your employee portal</p>
+</div>
+<form class="space-y-5" onsubmit="return false;">
+<!-- Email Field -->
+<div class="flex flex-col gap-2">
+<label class="text-slate-700 dark:text-slate-300 text-sm font-semibold px-1">Email Address</label>
+<div class="relative group">
+<div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-slate-400 group-focus-within:text-primary transition-colors">mail</span>
+</div>
+<input class="block w-full pl-12 pr-4 py-3.5 bg-background-light dark:bg-stone-800 border border-primary/10 rounded-xl text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none" placeholder="email@dhwaara.com" type="email"/>
+</div>
+</div>
+<!-- Password Field -->
+<div class="flex flex-col gap-2">
+<label class="text-slate-700 dark:text-slate-300 text-sm font-semibold px-1">Password</label>
+<div class="relative group">
+<div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-slate-400 group-focus-within:text-primary transition-colors">lock</span>
+</div>
+<input class="block w-full pl-12 pr-12 py-3.5 bg-background-light dark:bg-stone-800 border border-primary/10 rounded-xl text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none" placeholder="••••••••" type="password"/>
+<div class="absolute inset-y-0 right-0 pr-4 flex items-center cursor-pointer">
+<span class="material-symbols-outlined text-slate-400 hover:text-slate-600 transition-colors">visibility</span>
+</div>
+</div>
+</div>
+<!-- Action Button -->
+<button class="w-full bg-primary hover:bg-primary/90 text-white font-bold py-4 px-6 rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-[0.98] mt-4" type="submit">
+                    Sign In
+                </button>
+</form>
+<!-- Bottom Link -->
+<div class="mt-8 text-center">
+<p class="text-slate-500 dark:text-slate-400 text-sm">
+                    Need help? 
+                    <a class="text-primary font-semibold hover:underline decoration-2 underline-offset-4 ml-1" href="#">Contact Admin</a>
+</p>
+</div>
+</div>
+</div>
+</body></html>

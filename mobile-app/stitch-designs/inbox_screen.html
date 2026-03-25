@@ -1,0 +1,204 @@
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Dhwaara Inbox Leave Requests</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2762ec",
+                        "background-light": "#f8fafc", // slate-50
+                        "background-dark": "#101622",
+                    },
+                    fontFamily: {
+                        "display": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100">
+<div class="relative mx-auto flex h-full min-h-screen max-w-[430px] flex-col overflow-x-hidden bg-background-light shadow-2xl">
+<!-- Header -->
+<header class="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white/80 px-4 py-4 backdrop-blur-md">
+<div class="flex size-10 items-center justify-start text-slate-600">
+<span class="material-symbols-outlined">arrow_back_ios</span>
+</div>
+<h1 class="text-lg font-bold tracking-tight text-slate-900">Inbox</h1>
+<div class="flex size-10 items-center justify-end text-slate-600 relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute right-1 top-2 flex h-2 w-2 rounded-full bg-red-500"></span>
+</div>
+</header>
+<!-- Search & Filter Section -->
+<div class="bg-white px-4 pt-4">
+<div class="relative mb-4">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+<input class="w-full rounded-lg border-none bg-slate-100 py-2 pl-10 pr-4 text-sm focus:ring-2 focus:ring-primary/20" placeholder="Search requests..." type="text"/>
+</div>
+<!-- Horizontal Filter Bar -->
+<div class="flex gap-2 overflow-x-auto pb-4 no-scrollbar">
+<button class="flex shrink-0 items-center justify-center rounded-full bg-amber-600 px-5 py-2 text-sm font-semibold text-white">
+                    All
+                </button>
+<button class="flex shrink-0 items-center justify-center rounded-full bg-slate-100 px-5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200">
+                    Pending
+                </button>
+<button class="flex shrink-0 items-center justify-center rounded-full bg-slate-100 px-5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200">
+                    Approved
+                </button>
+<button class="flex shrink-0 items-center justify-center rounded-full bg-slate-100 px-5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200">
+                    Rejected
+                </button>
+</div>
+</div>
+<!-- Content Area -->
+<main class="flex-1 space-y-4 p-4">
+<!-- Request Card 1: Pending -->
+<div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all active:scale-[0.98]">
+<div class="p-4">
+<div class="mb-4 flex items-start justify-between">
+<div class="flex items-center gap-3">
+<img class="size-12 rounded-full border border-slate-100 object-cover" data-alt="Profile photo of John Doe" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDEt9CuLSwTscj-fevxniXNnmHohbxwnogeUxciIMEusmkPLzrBJ43G6cZnbIKM9VLxtWsCD-unJDMiKr2yil5dLXl3rzSnwpWEfci4_gVT05mjoKksfR4_B9xfGvh4MMMr7fe8G0HIJ1WKijFP0MXMx74AXNWsaYgejYpv4ktzjQk7I-03ZWQq3bPpbET7PHlEz4W7jgVMd9ZAyc_5igEPeojtsLKDmsfvFDNg1Mi-00MyJPsTuDMrv8FjUt1I5WWXNjWNsktfARE"/>
+<div>
+<h3 class="font-bold text-slate-900">John Doe</h3>
+<p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Engineering Dept</p>
+</div>
+</div>
+<span class="rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-600 border border-amber-200/50">
+                            Pending
+                        </span>
+</div>
+<div class="grid grid-cols-2 gap-3 rounded-lg bg-slate-50 p-3 mb-4">
+<div class="space-y-0.5">
+<p class="text-[10px] font-bold text-slate-400 uppercase">Type</p>
+<p class="text-sm font-semibold text-slate-700">Sick Leave</p>
+</div>
+<div class="space-y-0.5">
+<p class="text-[10px] font-bold text-slate-400 uppercase">Days</p>
+<p class="text-sm font-semibold text-slate-700">3 Days</p>
+</div>
+<div class="space-y-0.5 border-t border-slate-200 pt-2">
+<p class="text-[10px] font-bold text-slate-400 uppercase">From</p>
+<p class="text-sm font-semibold text-slate-700">Oct 12, 2023</p>
+</div>
+<div class="space-y-0.5 border-t border-slate-200 pt-2">
+<p class="text-[10px] font-bold text-slate-400 uppercase">To</p>
+<p class="text-sm font-semibold text-slate-700">Oct 14, 2023</p>
+</div>
+</div>
+<div class="mb-4">
+<p class="text-[10px] font-bold text-slate-400 uppercase mb-1">Reason</p>
+<p class="text-sm text-slate-600 leading-relaxed">High fever and needs rest for recovery as per doctor's advice.</p>
+</div>
+<div class="flex gap-3">
+<button class="flex-1 rounded-lg bg-emerald-600 py-2.5 text-sm font-bold text-white shadow-md active:bg-emerald-700">
+                            Approve
+                        </button>
+<button class="flex-1 rounded-lg border border-red-500 bg-white py-2.5 text-sm font-bold text-red-500 active:bg-red-50">
+                            Reject
+                        </button>
+</div>
+</div>
+</div>
+<!-- Request Card 2: Approved -->
+<div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm opacity-90">
+<div class="p-4">
+<div class="mb-4 flex items-start justify-between">
+<div class="flex items-center gap-3">
+<img class="size-12 rounded-full border border-slate-100 object-cover" data-alt="Profile photo of Sarah Smith" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCW5SHxkVdQeAr8ejA1TYVEF61AryUG0xDL3-rfeGrhihV-8EVxk_dlUIft39kTw91SHyuvhWO6dwO6DbxBb-ZvQwxOHZy4za3OHauvvfjzC5HmiXlsMC9WyPnw7xGYpFNb7Q_BfeZxjas62FI4zJg7viqpMY3aX0hniqfQJhQFgYUJUkvJPdjLojhf0_NupLNFY2Fter-MK92E_M6Dj2WumVI9GASN0hK6lLMyX5oT-1_txrCXDQ4xGGKAl5iM8asJDO178DFtnP0"/>
+<div>
+<h3 class="font-bold text-slate-900">Sarah Smith</h3>
+<p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Product Design</p>
+</div>
+</div>
+<span class="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-600 border border-emerald-200/50">
+                            Approved
+                        </span>
+</div>
+<div class="grid grid-cols-2 gap-3 rounded-lg bg-slate-50 p-3 mb-4">
+<div class="space-y-0.5">
+<p class="text-[10px] font-bold text-slate-400 uppercase">Type</p>
+<p class="text-sm font-semibold text-slate-700">Annual Leave</p>
+</div>
+<div class="space-y-0.5">
+<p class="text-[10px] font-bold text-slate-400 uppercase">Days</p>
+<p class="text-sm font-semibold text-slate-700">5 Days</p>
+</div>
+</div>
+<p class="text-[10px] font-bold text-slate-400 uppercase mb-1">Reason</p>
+<p class="text-sm text-slate-600 italic">"Family vacation planned for the anniversary."</p>
+</div>
+</div>
+<!-- Request Card 3: Rejected -->
+<div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm opacity-90">
+<div class="p-4">
+<div class="mb-4 flex items-start justify-between">
+<div class="flex items-center gap-3">
+<img class="size-12 rounded-full border border-slate-100 object-cover" data-alt="Profile photo of Mike Ross" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwUay1SAMybiIJAD6_gHXi5P-QD1ORhwFQY464knDkerj9Sl0bY0Vmpo1e1FPYq_E6nXhQmzSCGLYtxfrBlndkJWw25p_A02FcZ1mIhfdXPXcZ65wxeQ_B5RsyZm9GkwH2vu6T_QD9pDR8ntgp-4rfqAAZ93AVebWSTU1lUZQHFUM0BSEhKs_GdFiCOO4M7ExCItchrOJ-v7nBxC5IxL5uK5TmTLw1z1D8-eFdHHTPWr1Y8u-w77kDUG2G8hpOlfgB5UHcFNe9BT0"/>
+<div>
+<h3 class="font-bold text-slate-900">Mike Ross</h3>
+<p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Legal Team</p>
+</div>
+</div>
+<span class="rounded-full bg-red-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-red-600 border border-red-200/50">
+                            Rejected
+                        </span>
+</div>
+<div class="rounded-lg bg-slate-50 p-3">
+<p class="text-xs text-slate-500">Casual Leave requested for Oct 20. Overlaps with court hearing schedule.</p>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Tab Bar -->
+<nav class="sticky bottom-0 z-20 flex w-full items-center justify-around border-t border-slate-200 bg-white/95 px-2 pb-6 pt-3 backdrop-blur-lg">
+<a class="flex flex-col items-center gap-1 text-primary" href="#">
+<span class="material-symbols-outlined fill-1">inbox</span>
+<span class="text-[10px] font-bold uppercase tracking-tight">Inbox</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-slate-400" href="#">
+<span class="material-symbols-outlined">event_note</span>
+<span class="text-[10px] font-bold uppercase tracking-tight">Leave</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-slate-400" href="#">
+<span class="material-symbols-outlined">schedule</span>
+<span class="text-[10px] font-bold uppercase tracking-tight">Attendance</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-slate-400" href="#">
+<span class="material-symbols-outlined">account_circle</span>
+<span class="text-[10px] font-bold uppercase tracking-tight">Profile</span>
+</a>
+</nav>
+<!-- Floating Action Button (Optional but consistent with portal apps) -->
+<button class="fixed bottom-24 right-6 flex size-14 items-center justify-center rounded-full bg-primary text-white shadow-xl active:scale-95">
+<span class="material-symbols-outlined text-3xl">add</span>
+</button>
+</div>
+<style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .fill-1 {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+
+```</body></html>

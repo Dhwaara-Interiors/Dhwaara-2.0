@@ -9,10 +9,36 @@ export interface SessionUser {
     employeeId: string;
 }
 
+import { headers } from 'next/headers';
+import User from '@/models/User';
+import { dbConnect } from '@/lib/mongodb';
+
 export async function getCurrentUser(): Promise<SessionUser | null> {
+    // 1. Check for standard NextAuth session cookie
     const session = await getServerSession(authOptions);
-    if (!session?.user) return null;
-    return session.user as SessionUser;
+    if (session?.user) {
+        return session.user as SessionUser;
+    }
+
+    // 2. Check for Mobile JWT custom headers from middleware
+    const headersList = headers();
+    const userId = headersList.get('x-user-id');
+
+    if (userId) {
+        await dbConnect();
+        const user = await User.findById(userId);
+        if (user) {
+            return {
+                id: user._id.toString(),
+                name: user.name,
+                email: user.email,
+                role: user.role,
+                employeeId: user.employeeId,
+            } as SessionUser;
+        }
+    }
+
+    return null;
 }
 
 export async function requireAuth(): Promise<SessionUser> {

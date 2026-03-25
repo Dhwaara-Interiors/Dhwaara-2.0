@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Dhwaara Profile Screen</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#db7706",
+                        "background-light": "#f8f7f5",
+                        "background-dark": "#231a0f",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen pb-24">
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-50 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md px-4 py-4 flex items-center justify-between border-b border-primary/10">
+<button class="size-10 flex items-center justify-center rounded-full hover:bg-primary/10 transition-colors">
+<span class="material-symbols-outlined text-primary">arrow_back_ios_new</span>
+</button>
+<h1 class="text-lg font-bold tracking-tight">My Profile</h1>
+<div class="size-10"></div> <!-- Spacer for balance -->
+</header>
+<main class="max-w-md mx-auto p-4 space-y-6">
+<!-- Profile Hero Card -->
+<section class="bg-white dark:bg-slate-800/50 rounded-xl p-6 shadow-sm border border-primary/5 flex flex-col items-center text-center">
+<div class="relative group">
+<div class="w-24 h-24 rounded-full bg-gradient-to-tr from-primary to-amber-400 flex items-center justify-center text-white text-3xl font-bold shadow-lg" data-alt="Circular avatar with amber gradient and white initial A">
+                    A
+                </div>
+<button class="absolute bottom-0 right-0 bg-white dark:bg-slate-900 p-1.5 rounded-full shadow-md border border-primary/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-sm">edit</span>
+</button>
+</div>
+<div class="mt-4">
+<h2 class="text-xl font-bold">Arjun Sharma</h2>
+<div class="mt-1.5 inline-flex items-center px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold tracking-wide uppercase">
+                    Senior Software Engineer
+                </div>
+</div>
+<button class="mt-4 text-primary text-sm font-semibold hover:underline">
+                Change Photo
+            </button>
+</section>
+<!-- Personal Information Section -->
+<section class="space-y-4">
+<h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1">Personal Information</h3>
+<div class="space-y-3">
+<!-- Editable Field -->
+<div class="flex flex-col gap-1.5">
+<label class="text-xs font-semibold text-slate-600 dark:text-slate-300 ml-1">Full Name</label>
+<input class="w-full bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-sm focus:ring-primary focus:border-primary" type="text" value="Arjun Sharma"/>
+</div>
+<!-- Editable Field -->
+<div class="flex flex-col gap-1.5">
+<label class="text-xs font-semibold text-slate-600 dark:text-slate-300 ml-1">Phone Number</label>
+<input class="w-full bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-sm focus:ring-primary focus:border-primary" type="tel" value="+91 98765 43210"/>
+</div>
+<!-- Read-only Field Group -->
+<div class="grid grid-cols-2 gap-3">
+<div class="flex flex-col gap-1.5 text-slate-400">
+<label class="text-xs font-semibold ml-1">Department</label>
+<div class="w-full bg-slate-100 dark:bg-slate-800/80 border-transparent rounded-lg px-4 py-3 text-sm cursor-not-allowed">
+                            Engineering
+                        </div>
+</div>
+<div class="flex flex-col gap-1.5 text-slate-400">
+<label class="text-xs font-semibold ml-1">Designation</label>
+<div class="w-full bg-slate-100 dark:bg-slate-800/80 border-transparent rounded-lg px-4 py-3 text-sm cursor-not-allowed">
+                            L3 Developer
+                        </div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div class="flex flex-col gap-1.5">
+<label class="text-xs font-semibold text-slate-600 dark:text-slate-300 ml-1">Date of Birth</label>
+<input class="w-full bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-sm focus:ring-primary focus:border-primary" type="date" value="1992-05-14"/>
+</div>
+<div class="flex flex-col gap-1.5 text-slate-400">
+<label class="text-xs font-semibold ml-1">Join Date</label>
+<div class="w-full bg-slate-100 dark:bg-slate-800/80 border-transparent rounded-lg px-4 py-3 text-sm cursor-not-allowed">
+                            Oct 12, 2021
+                        </div>
+</div>
+</div>
+</div>
+</section>
+<!-- Security Section -->
+<section class="space-y-4">
+<h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1">Security</h3>
+<div class="bg-white dark:bg-slate-800 rounded-xl overflow-hidden border border-slate-100 dark:border-slate-700">
+<button class="w-full flex items-center justify-between p-4 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
+<div class="flex items-center gap-3">
+<div class="size-10 rounded-lg bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">lock</span>
+</div>
+<div class="text-left">
+<p class="text-sm font-semibold">Change Password</p>
+<p class="text-[10px] text-slate-500">Last updated 3 months ago</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-slate-400">chevron_right</span>
+</button>
+</div>
+</section>
+</main>
+<!-- Fixed Bottom Button -->
+<div class="fixed bottom-0 left-0 right-0 p-4 bg-background-light/90 dark:bg-background-dark/90 backdrop-blur-md border-t border-primary/10 flex justify-center">
+<button class="flex items-center justify-center gap-2 w-full max-w-md bg-primary hover:bg-primary/90 text-white font-bold py-4 rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-95">
+<span class="material-symbols-outlined text-[20px]">save</span>
+<span>Save Changes</span>
+</button>
+</div>
+</body></html>

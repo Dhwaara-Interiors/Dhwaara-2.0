@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Dhwaara Interiors - Employee Portal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#db7706",
+              "background-light": "#f8f7f5",
+              "background-dark": "#231a0f",
+            },
+            fontFamily: {
+              "display": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-slate-50 font-display text-slate-900 overflow-hidden">
+<!-- Main Splash Screen Container -->
+<div class="relative flex h-screen w-full flex-col items-center justify-center p-6 bg-slate-50">
+<!-- Abstract Background Decorative Elements (Derived from Primary Hue) -->
+<div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+<div class="absolute -top-24 -left-24 w-96 h-96 bg-primary/5 rounded-full blur-3xl"></div>
+<div class="absolute -bottom-24 -right-24 w-96 h-96 bg-primary/5 rounded-full blur-3xl"></div>
+</div>
+<!-- Logo and Text Content -->
+<div class="relative z-10 flex flex-col items-center animate-fade-in">
+<!-- Icon/Logo Mark -->
+<div class="mb-8 flex items-center justify-center w-24 h-24 bg-white rounded-2xl shadow-xl shadow-primary/10 border border-slate-100">
+<span class="material-symbols-outlined text-primary text-5xl">architecture</span>
+</div>
+<!-- Headline Section -->
+<div class="text-center">
+<h1 class="text-primary tracking-tight text-4xl md:text-5xl font-bold leading-tight pb-3">
+                    Dhwaara Interiors
+                </h1>
+<p class="text-slate-600 text-lg md:text-xl font-medium leading-tight tracking-wide">
+                    Employee Portal
+                </p>
+</div>
+<!-- Loading Indicator -->
+<div class="mt-16 flex flex-col items-center">
+<div class="w-48 h-1 bg-slate-200 rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full w-1/3"></div>
+</div>
+<span class="mt-4 text-slate-400 text-sm font-medium uppercase tracking-widest">Initialising</span>
+</div>
+</div>
+<!-- Footer / Credits -->
+<div class="absolute bottom-12 left-0 w-full text-center">
+<p class="text-slate-400 text-xs font-semibold tracking-widest uppercase">
+                © 2024 Dhwaara Interiors Private Limited
+            </p>
+</div>
+<!-- Decorative Pattern Image -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full opacity-[0.03] pointer-events-none">
+<img alt="Subtle architectural blueprint pattern background" class="w-full h-full object-cover" data-alt="Minimalist architectural line drawing pattern" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCl4xskgMvILtpyRRjjs9unO4mR_KowrGUgLiwC0Rj2hKC5RDj3X45N4bElgLBCv6SF7RE4onWcb0rXJlm9ewkwJi1P6YgtifHc6cjmevhbKpKtjSk5XfaphkNrnpKS0Ylc17p2gYSgqewwUK8hRM7UzXYnqBCkZhWyikhmv8QNksw2eglUYOyMmfkw4jXub2Soj8D7rBHQRhcnbfIVfFXBCS3HHkBFziWCFTnKkGYHNHp0MpwTeMGQdWHMJnUz8sIuo0QxD4DOFqg"/>
+</div>
+</div>
+</body></html>
