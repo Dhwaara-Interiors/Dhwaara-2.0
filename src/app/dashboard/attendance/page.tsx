@@ -468,15 +468,37 @@ export default function AttendancePage() {
     };
     useEffect(() => { fetchData(); }, []);
 
+    /* Get device location — returns coords or null if denied/unavailable */
+    const getLocation = (): Promise<{ latitude: number; longitude: number } | null> => {
+        return new Promise(resolve => {
+            if (!navigator.geolocation) { resolve(null); return; }
+            navigator.geolocation.getCurrentPosition(
+                pos => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+                ()  => resolve(null),  // denied or error — clock-in still works without location
+                { timeout: 8000, maximumAge: 0, enableHighAccuracy: true }
+            );
+        });
+    };
+
     /* Clock Action — Web only */
     const handleClockAction = async () => {
         setClockLoading(true);
         try {
             const action = isClockedIn ? 'clock-out' : 'clock-in';
+
+            // Request location on every clock action (browser will ask for permission if not granted)
+            const coords = await getLocation();
+
+            const body: any = { action };
+            if (coords) {
+                body.latitude  = coords.latitude;
+                body.longitude = coords.longitude;
+            }
+
             const res = await fetch('/api/attendance', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action }),
+                body: JSON.stringify(body),
             });
             if (res.ok) await fetchData();
             else { const err = await res.json(); alert(err.error); }
