@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import {
     Building2,
@@ -11,6 +11,14 @@ import {
     Trash2,
     UserPlus,
     X,
+    Download,
+    Search,
+    ChevronLeft,
+    ChevronRight,
+    Clock,
+    CheckCircle2,
+    XCircle,
+    FileX,
 } from 'lucide-react';
 
 interface Holiday {
@@ -46,8 +54,56 @@ export default function OrganizationPage() {
         description: '',
         type: 'public',
     });
-
     const isAdmin = (session?.user as any)?.role === 'admin';
+
+    // ── Reports state ──
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const firstOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10);
+    const [reportTab,    setReportTab]    = useState<'attendance'|'tasks'>('attendance');
+    const [rStartDate,   setRStartDate]   = useState(firstOfMonth);
+    const [rEndDate,     setREndDate]     = useState(todayStr);
+    const [rSearch,      setRSearch]      = useState('');
+    const [reportRows,   setReportRows]   = useState<any[]>([]);
+    const [rLoading,     setRLoading]     = useState(false);
+    const [rPage,        setRPage]        = useState(1);
+    const PAGE_SIZE = 15;
+
+    const fetchReport = useCallback(async () => {
+        setRLoading(true);
+        try {
+            const params = new URLSearchParams({
+                startDate: rStartDate,
+                endDate:   rEndDate,
+                search:    rSearch,
+            });
+            const res = await fetch(`/api/admin/attendance-report?${params}`);
+            if (res.ok) {
+                const data = await res.json();
+                setReportRows(data.rows || []);
+                setRPage(1);
+            }
+        } catch (e) { console.error(e); }
+        finally { setRLoading(false); }
+    }, [rStartDate, rEndDate, rSearch]);
+
+    const downloadCSV = () => {
+        if (!reportRows.length) return;
+        const headers = ['Employee Name','Employee ID','Email','Department','Date','Day','Status','Clock In','Clock Out','Total Hours'];
+        const rows = reportRows.map(r => [
+            r.employeeName, r.employeeId, r.email, r.department,
+            r.date, r.dayOfWeek, r.status, r.clockIn, r.clockOut, r.totalHours,
+        ]);
+        const csv = [headers, ...rows].map(r => r.map((c: any) => `"${c ?? ''}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `attendance_${rStartDate}_to_${rEndDate}.csv`;
+        a.click(); URL.revokeObjectURL(url);
+    };
+
+    useEffect(() => {
+        if (activeTab === 'reports' && isAdmin) fetchReport();
+    }, [activeTab, isAdmin, fetchReport]);
 
     useEffect(() => {
         if (activeTab === 'holidays' && isAdmin) {
@@ -279,9 +335,150 @@ export default function OrganizationPage() {
                     )}
 
                     {activeTab === 'reports' && (
-                        <div className="text-center py-12 text-slate-600">
-                            <ClipboardList size={40} className="mx-auto mb-4 opacity-30" />
-                            <p>Reports section coming soon</p>
+                        <div className="space-y-4">
+                            {/* Sub-tab nav */}
+                            <div className="flex gap-2 border-b border-slate-100 pb-3">
+                                {(['attendance', 'tasks'] as const).map(t => (
+                                    <button key={t}
+                                        onClick={() => setReportTab(t)}
+                                        className={`px-5 py-2 rounded-full text-sm font-medium transition ${
+                                            reportTab === t
+                                                ? 'bg-amber-500 text-white shadow-sm'
+                                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                        }`}>
+                                        {t === 'attendance' ? 'Attendance Report' : 'Tasks'}{t === 'tasks' && <span className="ml-1.5 text-[10px] bg-slate-300 text-white px-1.5 py-0.5 rounded">Soon</span>}
+                                    </button>
+                                ))}
+                            </div>
+
+                            {reportTab === 'tasks' && (
+                                <div className="text-center py-16 text-slate-400">
+                                    <ClipboardList size={44} className="mx-auto mb-3 opacity-30" />
+                                    <p className="font-semibold text-slate-500">Tasks Report</p>
+                                    <p className="text-sm mt-1">Coming Soon</p>
+                                </div>
+                            )}
+
+                            {reportTab === 'attendance' && (
+                                <div className="space-y-4">
+                                    {/* Controls */}
+                                    <div className="flex flex-wrap items-end gap-3 bg-slate-50 rounded-xl p-4">
+                                        <div>
+                                            <label className="block text-xs font-medium text-slate-600 mb-1">From</label>
+                                            <input type="date" value={rStartDate}
+                                                onChange={e => setRStartDate(e.target.value)}
+                                                className="border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-amber-500" />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-medium text-slate-600 mb-1">To</label>
+                                            <input type="date" value={rEndDate}
+                                                onChange={e => setREndDate(e.target.value)}
+                                                className="border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-amber-500" />
+                                        </div>
+                                        <div className="flex-1 min-w-[180px]">
+                                            <label className="block text-xs font-medium text-slate-600 mb-1">Search Employee</label>
+                                            <div className="flex items-center gap-2 border border-slate-200 rounded-lg px-3 py-2 bg-white focus-within:ring-2 focus-within:ring-amber-500">
+                                                <Search size={14} className="text-slate-400 shrink-0" />
+                                                <input type="text" placeholder="Name or email…" value={rSearch}
+                                                    onChange={e => setRSearch(e.target.value)}
+                                                    onKeyDown={e => e.key === 'Enter' && fetchReport()}
+                                                    className="bg-transparent outline-none text-sm w-full" />
+                                            </div>
+                                        </div>
+                                        <button onClick={fetchReport}
+                                            className="bg-amber-500 hover:bg-amber-600 text-white px-5 py-2 rounded-lg text-sm font-medium transition">
+                                            Apply
+                                        </button>
+                                        <button onClick={downloadCSV} disabled={!reportRows.length}
+                                            className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-5 py-2 rounded-lg text-sm font-medium transition disabled:opacity-40">
+                                            <Download size={15} /> Download CSV
+                                        </button>
+                                    </div>
+
+                                    {/* Summary strip */}
+                                    {!rLoading && reportRows.length > 0 && (
+                                        <div className="flex flex-wrap gap-3 text-xs">
+                                            {[{ label: 'Total Records', val: reportRows.length, color: 'bg-slate-100 text-slate-700' },
+                                              { label: 'Present', val: reportRows.filter(r => r.status === 'Present').length, color: 'bg-teal-50 text-teal-700' },
+                                              { label: 'Absent',  val: reportRows.filter(r => r.status === 'Absent').length,  color: 'bg-red-50 text-red-700' },
+                                              { label: 'On Leave', val: reportRows.filter(r => r.status === 'On Leave').length, color: 'bg-blue-50 text-blue-700' },
+                                            ].map(s => (
+                                                <div key={s.label} className={`px-3 py-1.5 rounded-lg font-medium ${s.color}`}>
+                                                    {s.label}: <strong>{s.val}</strong>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {/* Table */}
+                                    {rLoading ? (
+                                        <div className="text-center py-12 text-slate-400">Loading report…</div>
+                                    ) : reportRows.length === 0 ? (
+                                        <div className="text-center py-12 text-slate-400">
+                                            <FileX size={36} className="mx-auto mb-2 opacity-30" />
+                                            <p>No data for the selected range</p>
+                                        </div>
+                                    ) : (() => {
+                                        const totalPages = Math.ceil(reportRows.length / PAGE_SIZE);
+                                        const paged = reportRows.slice((rPage - 1) * PAGE_SIZE, rPage * PAGE_SIZE);
+                                        return (
+                                            <div>
+                                                <div className="overflow-x-auto rounded-xl border border-slate-100">
+                                                    <table className="w-full text-xs min-w-[700px]">
+                                                        <thead>
+                                                            <tr className="bg-slate-50 border-b border-slate-100">
+                                                                {['Employee','Emp ID','Department','Date','Day','Status','Clock In','Clock Out','Hours'].map(h => (
+                                                                    <th key={h} className="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">{h}</th>
+                                                                ))}
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {paged.map((row, i) => {
+                                                                const badge = row.status === 'Present'
+                                                                    ? <span className="flex items-center gap-1 text-teal-700"><CheckCircle2 size={12}/> Present</span>
+                                                                    : row.status === 'On Leave'
+                                                                    ? <span className="flex items-center gap-1 text-blue-700"><Clock size={12}/> On Leave</span>
+                                                                    : <span className="flex items-center gap-1 text-red-500"><XCircle size={12}/> Absent</span>;
+                                                                return (
+                                                                    <tr key={i} className={`border-b border-slate-50 ${i % 2 === 0 ? '' : 'bg-slate-50/50'} hover:bg-amber-50/30 transition`}>
+                                                                        <td className="px-4 py-2.5 font-medium text-slate-800 whitespace-nowrap">{row.employeeName}</td>
+                                                                        <td className="px-4 py-2.5 text-slate-500">{row.employeeId}</td>
+                                                                        <td className="px-4 py-2.5 text-slate-500">{row.department || '—'}</td>
+                                                                        <td className="px-4 py-2.5 text-slate-600 whitespace-nowrap">{row.date}</td>
+                                                                        <td className="px-4 py-2.5 text-slate-400">{row.dayOfWeek}</td>
+                                                                        <td className="px-4 py-2.5 font-medium">{badge}</td>
+                                                                        <td className="px-4 py-2.5 text-slate-600">{row.clockIn || '—'}</td>
+                                                                        <td className="px-4 py-2.5 text-slate-600">{row.clockOut || '—'}</td>
+                                                                        <td className="px-4 py-2.5 text-slate-600">{row.totalHours || '—'}</td>
+                                                                    </tr>
+                                                                );
+                                                            })}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+
+                                                {/* Pagination */}
+                                                <div className="flex items-center justify-between mt-4 text-sm">
+                                                    <span className="text-slate-500 text-xs">
+                                                        Showing {(rPage - 1) * PAGE_SIZE + 1}–{Math.min(rPage * PAGE_SIZE, reportRows.length)} of {reportRows.length} rows
+                                                    </span>
+                                                    <div className="flex items-center gap-2">
+                                                        <button onClick={() => setRPage(p => Math.max(1, p - 1))} disabled={rPage === 1}
+                                                            className="p-1.5 hover:bg-slate-100 rounded-lg transition disabled:opacity-30">
+                                                            <ChevronLeft size={16} />
+                                                        </button>
+                                                        <span className="text-slate-700 font-medium px-2">{rPage} / {totalPages}</span>
+                                                        <button onClick={() => setRPage(p => Math.min(totalPages, p + 1))} disabled={rPage === totalPages}
+                                                            className="p-1.5 hover:bg-slate-100 rounded-lg transition disabled:opacity-30">
+                                                            <ChevronRight size={16} />
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })()}
+                                </div>
+                            )}
                         </div>
                     )}
                 </div>

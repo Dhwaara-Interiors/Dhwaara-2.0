@@ -10,11 +10,11 @@ export async function GET(
     { params }: { params: { id: string } }
 ) {
     try {
-        await requireAuth();
+        const authUser = await requireAuth();
         await dbConnect();
 
         const user = await User.findById(params.id).select(
-            'name email employeeId department designation phone dateOfBirth joinDate'
+            'name email employeeId department designation phone dateOfBirth joinDate profilePicture location businessUnit about jobLove hobbies role'
         );
 
         if (!user) {
@@ -24,7 +24,7 @@ export async function GET(
         const today = normalizeDate(new Date());
         const att = await Attendance.findOne({ userId: params.id, date: today });
 
-        let todayStatus = 'absent';
+        let todayStatus = 'not-in';
         if (att) {
             if (att.status === 'on-leave') {
                 todayStatus = 'leave';
@@ -32,6 +32,15 @@ export async function GET(
                 const hasOpen = att.sessions.some((s: any) => s.clockInTime && !s.clockOutTime);
                 todayStatus = hasOpen ? 'in' : 'out';
             }
+        }
+
+        // Admin: also fetch attendance history
+        let attendanceHistory: any[] = [];
+        if (authUser.role === 'admin') {
+            attendanceHistory = await Attendance.find({ userId: params.id })
+                .sort({ date: -1 })
+                .limit(90)
+                .lean();
         }
 
         return NextResponse.json({
@@ -42,11 +51,19 @@ export async function GET(
                 employeeId: user.employeeId,
                 department: user.department,
                 designation: user.designation,
+                role: user.role,
                 phone: (user as any).phone || '',
                 dateOfBirth: user.dateOfBirth,
                 joinDate: user.joinDate,
+                profilePicture: (user as any).profilePicture || '',
+                location: (user as any).location || '',
+                businessUnit: (user as any).businessUnit || '',
+                about: (user as any).about || '',
+                jobLove: (user as any).jobLove || '',
+                hobbies: (user as any).hobbies || '',
                 todayStatus,
             },
+            attendanceHistory,
         });
     } catch (error: any) {
         if (error.message === 'Authentication required') {

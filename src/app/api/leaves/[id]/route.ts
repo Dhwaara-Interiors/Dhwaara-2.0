@@ -3,6 +3,8 @@ import { dbConnect } from '@/lib/mongodb';
 import { requireAdmin } from '@/lib/auth';
 import LeaveRequest from '@/models/LeaveRequest';
 import LeaveBalance from '@/models/LeaveBalance';
+import Attendance from '@/models/Attendance';
+import { normalizeDate } from '@/lib/utils';
 
 export async function PATCH(
     request: NextRequest,
@@ -32,7 +34,6 @@ export async function PATCH(
         if (reviewNotes) leave.reviewNotes = reviewNotes;
         await leave.save();
 
-        // If approved, update leave balance
         if (status === 'approved') {
             const start = new Date(leave.startDate);
             const end = new Date(leave.endDate);
@@ -43,6 +44,25 @@ export async function PATCH(
                 { userId: leave.userId, year },
                 { $inc: { usedLeaves: leaveDays } }
             );
+
+            // Create/upsert Attendance record with status 'on-leave' for every leave day
+            // This ensures dashboard, team page, and employee profile all see the correct status.
+            const current = new Date(start);
+            while (current <= end) {
+                const dayOfWeek = current.getDay();
+                if (dayOfWeek !== 0) { // skip Sundays (weekly off)
+                    const dateKey = normalizeDate(new Date(current));
+                    await Attendance.findOneAndUpdate(
+                        { userId: leave.userId, date: dateKey },
+                        {
+                            $setOnInsert: { sessions: [], totalHours: 0 },
+                            $set: { status: 'on-leave' },
+                        },
+                        { upsert: true, new: true }
+                    );
+                }
+                current.setDate(current.getDate() + 1);
+            }
         }
 
         return NextResponse.json({ leave });

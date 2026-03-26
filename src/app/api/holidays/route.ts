@@ -3,19 +3,16 @@ import { dbConnect } from '@/lib/mongodb';
 import { requireAuth, requireAdmin } from '@/lib/auth';
 import Holiday from '@/models/Holiday';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
     try {
         await requireAuth();
         await dbConnect();
 
-        const now = new Date();
-        now.setHours(0, 0, 0, 0);
+        const { searchParams } = new URL(request.url);
+        const all = searchParams.get('all');
 
-        const holidays = await Holiday.find({
-            date: { $gte: now },
-        })
-            .sort({ date: 1 })
-            .limit(10);
+        const query = all === '1' ? {} : { date: { $gte: (() => { const d = new Date(); d.setHours(0,0,0,0); return d; })() } };
+        const holidays = await Holiday.find(query).sort({ date: 1 }).limit(100);
 
         return NextResponse.json({ holidays });
     } catch (error: any) {

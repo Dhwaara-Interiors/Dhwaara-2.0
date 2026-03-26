@@ -14,6 +14,13 @@ export interface IUser extends Document {
     dateOfBirth: Date;
     isActive: boolean;
     mustChangePassword: boolean;
+    // Extended profile fields
+    profilePicture: string;
+    location: string;
+    businessUnit: string;
+    about: string;
+    jobLove: string;
+    hobbies: string;
     createdAt: Date;
     updatedAt: Date;
     comparePassword(candidatePassword: string): Promise<boolean>;
@@ -77,6 +84,30 @@ const UserSchema = new Schema<IUser>(
         mustChangePassword: {
             type: Boolean,
             default: false,
+        },
+        profilePicture: {
+            type: String,
+            default: '',
+        },
+        location: {
+            type: String,
+            default: '',
+        },
+        businessUnit: {
+            type: String,
+            default: 'Dhwaara Interiors',
+        },
+        about: {
+            type: String,
+            default: '',
+        },
+        jobLove: {
+            type: String,
+            default: '',
+        },
+        hobbies: {
+            type: String,
+            default: '',
         },
     },
     {

@@ -33,16 +33,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     const [searchResults, setSearchResults] = useState<SearchResult | null>(null);
     const [showSearch, setShowSearch] = useState(false);
     const [showProfileMenu, setShowProfileMenu] = useState(false);
+    const [profilePicture, setProfilePicture] = useState('');
     const searchRef = useRef<HTMLDivElement>(null);
     const profileRef = useRef<HTMLDivElement>(null);
-
-    if (status === 'loading') {
-        return (
-            <div className="min-h-screen flex items-center justify-center">
-                <Loader className="animate-spin text-brand-primary" size={40} />
-            </div>
-        );
-    }
 
     const navigationItems = [
         { icon: Home, label: 'Home', path: '/dashboard' },
@@ -97,6 +90,29 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
+    // Fetch profile picture
+    useEffect(() => {
+        async function loadPic() {
+            try {
+                const res = await fetch('/api/user/profile');
+                if (res.ok) {
+                    const { user } = await res.json();
+                    setProfilePicture(user.profilePicture || '');
+                }
+            } catch { /* silent */ }
+        }
+        if (status === 'authenticated') loadPic();
+    }, [status]);
+
+    // Guard AFTER all hooks
+    if (status === 'loading') {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <Loader className="animate-spin text-brand-primary" size={40} />
+            </div>
+        );
+    }
+
     return (
         <div className="flex h-screen bg-brand-bg">
             <div
@@ -114,8 +130,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         <img
                             src="/dhwaara logo.PNG"
                             alt="Dhwaara Interiors"
-                            className="h-12 w-auto object-contain"
+                            className="h-20 w-auto object-contain"
                         />
+                        <p> </p>
                         <p className="text-[10px] text-slate-500 uppercase tracking-widest font-medium">Employee Portal</p>
                     </div>
                 </div>
@@ -160,19 +177,24 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
                         </button>
 
-                        {/* Search bar */}
-                        <div ref={searchRef} className="hidden lg:block relative flex-1 max-w-md">
-                            <div className="flex items-center gap-2 bg-slate-100 px-4 py-2 rounded-lg">
-                                <Search size={18} className="text-slate-400" />
-                                <input
-                                    type="text"
-                                    placeholder="Search employees, features..."
-                                    value={searchQuery}
-                                    onChange={(e) => handleSearch(e.target.value)}
-                                    onFocus={() => searchQuery.length >= 2 && setShowSearch(true)}
-                                    className="bg-transparent outline-none text-sm w-full"
-                                />
-                            </div>
+                        {/* Search bar & Title */}
+                        <div className="hidden lg:flex items-center gap-6 flex-1 max-w-xl">
+                            <h1 className="text-slate-800 font-bold text-xl tracking-tight shrink-0 select-none">
+                                Dhwaara Designs
+                            </h1>
+                            
+                            <div ref={searchRef} className="relative flex-1">
+                                <div className="flex items-center gap-2 bg-slate-100 px-4 py-2 rounded-lg transition-colors hover:bg-slate-200 focus-within:bg-slate-200">
+                                    <Search size={18} className="text-slate-400" />
+                                    <input
+                                        type="text"
+                                        placeholder="Search employees, features..."
+                                        value={searchQuery}
+                                        onChange={(e) => handleSearch(e.target.value)}
+                                        onFocus={() => searchQuery.length >= 2 && setShowSearch(true)}
+                                        className="bg-transparent outline-none text-sm w-full"
+                                    />
+                                </div>
 
                             {/* Search dropdown */}
                             {showSearch && searchResults && (
@@ -184,7 +206,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                                 <button
                                                     key={emp._id}
                                                     onClick={() => {
-                                                        router.push(`/dashboard/team?profile=${emp._id}`);
+                                                        router.push(`/dashboard/employee/${emp._id}`);
                                                         setShowSearch(false);
                                                         setSearchQuery('');
                                                     }}
@@ -224,8 +246,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                     )}
                                 </div>
                             )}
+                            </div>
                         </div>
                     </div>
+
 
                     <div className="flex items-center gap-3">
                         {/* Profile avatar dropdown */}
@@ -234,8 +258,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                 onClick={() => setShowProfileMenu(!showProfileMenu)}
                                 className="flex items-center gap-2 hover:bg-slate-50 rounded-lg px-2 py-1 transition"
                             >
-                                <div className="w-10 h-10 rounded-full bg-brand-primary text-white flex items-center justify-center font-bold text-sm">
-                                    {userName.charAt(0).toUpperCase()}
+                                <div className="w-10 h-10 rounded-full overflow-hidden bg-brand-primary text-white flex items-center justify-center font-bold text-sm flex-shrink-0">
+                                    {profilePicture
+                                        ? <img src={profilePicture} alt={userName} className="w-full h-full object-cover" />
+                                        : <span>{userName.charAt(0).toUpperCase()}</span>}
                                 </div>
                                 <div className="hidden md:block text-left">
                                     <p className="text-sm font-medium text-slate-900">{userName}</p>

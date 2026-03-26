@@ -11,7 +11,7 @@ export async function GET() {
         await dbConnect();
 
         const users = await User.find({ isActive: true }).select(
-            'name email employeeId department designation phone dateOfBirth'
+            'name email employeeId department designation phone dateOfBirth joinDate profilePicture location businessUnit'
         );
 
         const today = normalizeDate(new Date());
@@ -21,7 +21,7 @@ export async function GET() {
 
         const team = users.map((user) => {
             const att = attendances.find((a) => a.userId.toString() === user._id.toString());
-            let todayStatus = 'absent';
+            let todayStatus = 'not-in';
             if (att) {
                 if (att.status === 'on-leave') {
                     todayStatus = 'leave';
@@ -40,6 +40,10 @@ export async function GET() {
                 designation: user.designation,
                 phone: (user as any).phone || '',
                 dateOfBirth: user.dateOfBirth,
+                joinDate: user.joinDate,
+                profilePicture: (user as any).profilePicture || '',
+                location: (user as any).location || '',
+                businessUnit: (user as any).businessUnit || 'Dhwaara Interiors',
                 todayStatus,
             };
         });
