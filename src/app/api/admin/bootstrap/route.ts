@@ -48,3 +48,9 @@ export async function POST(req: NextRequest) {
             message: 'Admin account created successfully. You can now log in.',
             email: admin.email,
         });
+            } catch (error: any) {
+        console.error('Bootstrap error:', error);
+        return NextResponse.json({ error: 'Internal server error: ' + error.message }, { status: 500 });
+    }
+}
+
