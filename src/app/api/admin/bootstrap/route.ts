@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { dbConnect } from '@/lib/mongodb';
 import User from '@/models/User';
-import bcrypt from 'bcryptjs';
 
 /**
  * POST /api/admin/bootstrap
@@ -30,12 +29,10 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'An admin account already exists. Bootstrap is disabled.' }, { status: 409 });
         }
 
-        const hashedPassword = await bcrypt.hash(password, 12);
-
         const admin = await User.create({
             name: name.trim(),
             email: email.toLowerCase().trim(),
-            password: hashedPassword,
+            password: password,
             role: 'admin',
             employeeId: 'EMP001',
             department: 'Management',
