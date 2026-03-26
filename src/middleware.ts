@@ -2,7 +2,7 @@ import { getToken } from 'next-auth/jwt';
 import { NextRequest, NextResponse } from 'next/server';
 import { jwtVerify } from 'jose';
 
-// Paths that don't require any authentication  
+// Paths that don't require any authentication
 const publicPaths = ['/login', '/change-password', '/api/auth', '/api/seed', '/api/register', '/api/admin/bootstrap'];
 
 export default async function middleware(req: NextRequest) {
