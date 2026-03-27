@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { dbConnect } from '@/lib/mongodb';
-import { requireAuth } from '@/lib/auth';
+import { requireAuth, requireAdmin } from '@/lib/auth';
 import User from '@/models/User';
 import Attendance from '@/models/Attendance';
 import { normalizeDate } from '@/lib/utils';
@@ -14,7 +14,7 @@ export async function GET(
         await dbConnect();
 
         const user = await User.findById(params.id).select(
-            'name email employeeId department designation phone dateOfBirth joinDate profilePicture location businessUnit about jobLove hobbies role'
+            'name email employeeId department designation phone dateOfBirth joinDate profilePicture location businessUnit about jobLove hobbies role isExited exitDate'
         );
 
         if (!user) {
@@ -25,7 +25,9 @@ export async function GET(
         const att = await Attendance.findOne({ userId: params.id, date: today });
 
         let todayStatus = 'not-in';
-        if (att) {
+        if ((user as any).isExited) {
+            todayStatus = 'exited';
+        } else if (att) {
             if (att.status === 'on-leave') {
                 todayStatus = 'leave';
             } else if (att.sessions && att.sessions.length > 0) {
@@ -62,6 +64,8 @@ export async function GET(
                 jobLove: (user as any).jobLove || '',
                 hobbies: (user as any).hobbies || '',
                 todayStatus,
+                isExited: (user as any).isExited || false,
+                exitDate: (user as any).exitDate || null,
             },
             attendanceHistory,
         });
@@ -70,6 +74,41 @@ export async function GET(
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
         console.error('Team member error:', error);
+        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    }
+}
+
+/* ── Mark as Exit (admin only) ─────────────────────────────── */
+export async function PATCH(
+    request: NextRequest,
+    { params }: { params: { id: string } }
+) {
+    try {
+        await requireAdmin();
+        await dbConnect();
+
+        const user = await User.findByIdAndUpdate(
+            params.id,
+            {
+                $set: {
+                    isExited: true,
+                    isActive: false,
+                    exitDate: new Date(),
+                },
+            },
+            { new: true }
+        );
+
+        if (!user) {
+            return NextResponse.json({ error: 'User not found' }, { status: 404 });
+        }
+
+        return NextResponse.json({ message: 'Employee marked as exited', user });
+    } catch (error: any) {
+        if (error.message === 'Authentication required' || error.message === 'Admin access required') {
+            return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+        }
+        console.error('Mark exit error:', error);
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
     }
 }

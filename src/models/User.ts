@@ -13,6 +13,8 @@ export interface IUser extends Document {
     joinDate: Date;
     dateOfBirth: Date;
     isActive: boolean;
+    isExited: boolean;
+    exitDate?: Date;
     mustChangePassword: boolean;
     // Extended profile fields
     profilePicture: string;
@@ -80,6 +82,13 @@ const UserSchema = new Schema<IUser>(
         isActive: {
             type: Boolean,
             default: true,
+        },
+        isExited: {
+            type: Boolean,
+            default: false,
+        },
+        exitDate: {
+            type: Date,
         },
         mustChangePassword: {
             type: Boolean,

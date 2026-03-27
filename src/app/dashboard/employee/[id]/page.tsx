@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import {
     Mail, Phone, MapPin, Briefcase, Hash, Building2,
-    Download, ChevronLeft, User, Clock, CheckCircle2, AlertCircle, Minus,
+    Download, ChevronLeft, User, Clock, CheckCircle2, AlertCircle, Minus, UserX,
 } from 'lucide-react';
 
 /* ─── Types ─────────────────────────────────────────────────── */
@@ -15,6 +15,7 @@ interface EmployeeProfile {
     phone: string; joinDate?: string; dateOfBirth?: string;
     profilePicture: string; location: string; businessUnit: string;
     about: string; jobLove: string; hobbies: string; todayStatus: string;
+    isExited: boolean; exitDate?: string;
 }
 interface AttendanceRecord {
     _id: string; date: string; totalHours: number; status: string;
@@ -37,10 +38,11 @@ function fmtTime(d: string) {
 }
 
 const statusConfig: Record<string, { label: string; color: string; bg: string }> = {
-    'in':     { label: 'In',         color: 'bg-green-500',  bg: 'bg-green-100 text-green-700' },
-    'out':    { label: 'Out',        color: 'bg-slate-400',  bg: 'bg-slate-100 text-slate-600' },
-    'leave':  { label: 'On Leave',   color: 'bg-blue-400',   bg: 'bg-blue-100 text-blue-700' },
-    'not-in': { label: 'Not In Yet', color: 'bg-amber-400',  bg: 'bg-amber-100 text-amber-700' },
+    'in':      { label: 'In',         color: 'bg-green-500',  bg: 'bg-green-100 text-green-700' },
+    'out':     { label: 'Out',        color: 'bg-slate-400',  bg: 'bg-slate-100 text-slate-600' },
+    'leave':   { label: 'On Leave',   color: 'bg-blue-400',   bg: 'bg-blue-100 text-blue-700' },
+    'not-in':  { label: 'Not In Yet', color: 'bg-amber-400',  bg: 'bg-amber-100 text-amber-700' },
+    'exited':  { label: 'Exited',     color: 'bg-red-400',    bg: 'bg-red-100 text-red-700' },
 };
 
 /* ─── Timeline events ────────────────────────────────────────── */
@@ -94,6 +96,20 @@ export default function EmployeeProfilePage() {
     const [activeTab, setActiveTab] = useState<'summary' | 'timeline' | 'attendance'>('summary');
 
     const isAdmin = (session?.user as any)?.role === 'admin';
+    const [exitLoading, setExitLoading] = useState(false);
+
+    const markAsExit = async () => {
+        if (!profile) return;
+        if (!confirm(`Mark ${profile.name} as Exited? This cannot be undone.`)) return;
+        setExitLoading(true);
+        try {
+            const res = await fetch(`/api/team/${params.id}`, { method: 'PATCH' });
+            if (res.ok) {
+                setProfile(prev => prev ? { ...prev, isExited: true, todayStatus: 'exited' } : prev);
+            }
+        } catch (e) { console.error(e); }
+        finally { setExitLoading(false); }
+    };
 
     useEffect(() => {
         async function load() {
@@ -173,8 +189,36 @@ export default function EmployeeProfilePage() {
                     <span className="flex items-center gap-1.5"><MapPin size={14} className="text-slate-400" />{profile.location}</span>
                 )}
                 <span className="flex items-center gap-1.5"><Hash size={14} className="text-slate-400" />{profile.employeeId}</span>
-                <span className={`ml-auto px-3 py-0.5 rounded-full text-xs font-medium ${status.bg}`}>{status.label}</span>
+                <span className={`px-3 py-0.5 rounded-full text-xs font-medium ${status.bg}`}>{status.label}</span>
+                {/* Mark as Exit button — admin only, only if not already exited */}
+                {isAdmin && !profile.isExited && (
+                    <button
+                        onClick={markAsExit}
+                        disabled={exitLoading}
+                        className="ml-auto flex items-center gap-2 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-4 py-1.5 rounded-lg text-xs font-semibold transition disabled:opacity-50"
+                    >
+                        <UserX size={14} />
+                        {exitLoading ? 'Processing…' : 'Mark as Exit'}
+                    </button>
+                )}
+                {profile.isExited && (
+                    <span className="ml-auto text-xs text-red-500 font-medium">
+                        Exited {profile.exitDate ? `on ${fmtDate(profile.exitDate)}` : ''}
+                    </span>
+                )}
             </div>
+
+            {/* ── Exited Banner */}
+            {profile.isExited && (
+                <div className="mx-6 mt-3 flex items-center gap-3 bg-red-50 border border-red-200 rounded-xl px-5 py-3">
+                    <UserX size={18} className="text-red-500 shrink-0" />
+                    <p className="text-sm text-red-700">
+                        <strong>{profile.name}</strong> has been marked as <strong>Exited</strong>
+                        {profile.exitDate ? ` on ${fmtDate(profile.exitDate)}` : ''}.
+                        Their data is retained for records but they no longer appear in the team directory for other employees.
+                    </p>
+                </div>
+            )}
 
             {/* ── Meta row */}
             <div className="mx-6 mt-3 grid grid-cols-2 md:grid-cols-3 gap-3">

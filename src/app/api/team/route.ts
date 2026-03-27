@@ -7,11 +7,16 @@ import { normalizeDate } from '@/lib/utils';
 
 export async function GET() {
     try {
-        await requireAuth();
+        const authUser = await requireAuth();
         await dbConnect();
 
-        const users = await User.find({ isActive: true }).select(
-            'name email employeeId department designation phone dateOfBirth joinDate profilePicture location businessUnit'
+        const isAdmin = authUser.role === 'admin';
+        const query = isAdmin
+            ? { isActive: true }
+            : { isActive: true, $or: [{ isExited: false }, { isExited: { $exists: false } }] };
+
+        const users = await User.find(query).select(
+            'name email employeeId department designation phone dateOfBirth joinDate profilePicture location businessUnit isExited exitDate'
         );
 
         const today = normalizeDate(new Date());
@@ -44,6 +49,8 @@ export async function GET() {
                 profilePicture: (user as any).profilePicture || '',
                 location: (user as any).location || '',
                 businessUnit: (user as any).businessUnit || 'Dhwaara Interiors',
+                isExited: (user as any).isExited || false,
+                exitDate: (user as any).exitDate || null,
                 todayStatus,
             };
         });
