@@ -83,90 +83,73 @@ function formatLate(minutes: number): string {
 }
 function isSunday(dateStr: string): boolean { return new Date(dateStr).getDay() === 0; }
 
-/** Convert a clock time to % position on the shift ruler (clamped 0-100) */
-function toRulerPct(timeStr: string): number {
-    const t = toIST(timeStr);
+/* ─── Ruler Attendance Visual ───────────────────────────────── */
+/** Convert absolute timestamp to % on the shift ruler (clamped 0-100) */
+function toRulerPct(timeStr: string, nowFallback?: boolean): number {
+    const t = toIST(nowFallback ? new Date() : timeStr);
     const min = t.getHours() * 60 + t.getMinutes();
     return Math.max(0, Math.min(100, ((min - SHIFT_START_MIN) / SHIFT_TOTAL_MIN) * 100));
 }
 
-/* ─── Ruler Attendance Visual ───────────────────────────────── */
-interface RulerSegment { inPct: number; outPct: number; gapPct?: number; }
+interface RulerSegment { inPct: number; outPct: number; }
 function sessionSegments(log: AttendanceLog): RulerSegment[] {
     return log.sessions.map(s => {
         const inPct  = toRulerPct(s.clockInTime);
         const outPct = s.clockOutTime
             ? toRulerPct(s.clockOutTime)
-            : Math.max(0, Math.min(100, ((toIST(new Date()).getHours() * 60 + toIST(new Date()).getMinutes()) - SHIFT_START_MIN) / SHIFT_TOTAL_MIN * 100));
-        return { inPct, outPct: Math.max(inPct + 0.5, outPct) };
+            : toRulerPct('', true); // live current time
+        return { inPct, outPct: Math.max(inPct + 0.8, outPct) };
     });
 }
 
-interface HoverSegment { segIdx: number; segLabel: string; }
-
 function AttendanceRuler({ log }: { log: AttendanceLog }) {
     const segs = sessionSegments(log);
-    const [hovered, setHovered] = useState<HoverSegment | null>(null);
+    const [hovered, setHovered] = useState<number | null>(null);
     return (
         <div className="flex items-center gap-2 w-full">
-            {/* Ruler */}
             <div className="relative flex-1 h-4 bg-slate-100 rounded overflow-visible" style={{ minWidth: 120 }}>
                 {/* Tick marks */}
                 <div className="absolute inset-0 flex items-end pointer-events-none">
                     {Array.from({ length: RULER_TICKS }).map((_, i) => (
-                        <div
-                            key={i}
-                            className="absolute bottom-0 w-px bg-slate-300"
-                            style={{
-                                left: `${(i / (RULER_TICKS - 1)) * 100}%`,
-                                height: i % 6 === 0 ? '70%' : '40%',
-                            }}
-                        />
+                        <div key={i} className="absolute bottom-0 w-px bg-slate-300"
+                            style={{ left: `${(i / (RULER_TICKS - 1)) * 100}%`, height: i % 6 === 0 ? '70%' : '40%' }} />
                     ))}
                 </div>
 
-                {/* Session bars */}
+                {/* Session bars — gaps between sessions show as raw ruler */}
                 {segs.map((seg, i) => {
                     const s = log.sessions[i];
-                    const inLabel  = s ? formatTimeShort(s.clockInTime) : '';
-                    const outLabel = s?.clockOutTime ? formatTimeShort(s.clockOutTime) : 'Active';
-                    const tipLabel = `Logged In ${inLabel} - ${outLabel}`;
+                    const inLabel  = formatTimeShort(s.clockInTime);
+                    const outLabel = s.clockOutTime ? formatTimeShort(s.clockOutTime) : 'Active';
+                    const widthPct = Math.max(0.8, seg.outPct - seg.inPct);
                     return (
                         <div key={i}
-                            className="group"
-                            onMouseEnter={() => setHovered({ segIdx: i, segLabel: tipLabel })}
+                            onMouseEnter={() => setHovered(i)}
                             onMouseLeave={() => setHovered(null)}
                         >
-                            {/* Main teal fill */}
+                            {/* Teal filled bar for this session */}
                             <div
-                                className="absolute top-0 h-full bg-teal-500 opacity-90 cursor-pointer group-hover:opacity-100 transition-opacity"
+                                className="absolute top-0 h-full bg-teal-500 opacity-90 cursor-pointer hover:opacity-100 transition-opacity"
                                 style={{
                                     left: `${seg.inPct}%`,
-                                    width: `${seg.outPct - seg.inPct}%`,
-                                    borderRadius: '3px',
+                                    width: `${widthPct}%`,
+                                    borderRadius: 3,
                                 }}
                             />
-                            {/* Clock-in arrow */}
-                            <div
-                                className="absolute bottom-full mb-0.5 w-0 h-0 border-x-[4px] border-x-transparent border-b-[5px] border-b-teal-600"
-                                style={{ left: `calc(${seg.inPct}% - 4px)` }}
-                            />
-                            {/* Clock-out arrow */}
-                            {s?.clockOutTime && (
-                                <div
-                                    className="absolute bottom-full mb-0.5 w-0 h-0 border-x-[4px] border-x-transparent border-b-[5px] border-b-slate-400"
-                                    style={{ left: `calc(${seg.outPct}% - 4px)` }}
-                                />
+                            {/* Clock-in marker */}
+                            <div className="absolute bottom-full mb-0.5 w-0 h-0 border-x-[4px] border-x-transparent border-b-[5px] border-b-teal-600"
+                                style={{ left: `calc(${seg.inPct}% - 4px)` }} />
+                            {/* Clock-out marker */}
+                            {s.clockOutTime && (
+                                <div className="absolute bottom-full mb-0.5 w-0 h-0 border-x-[4px] border-x-transparent border-b-[5px] border-b-slate-400"
+                                    style={{ left: `calc(${seg.outPct}% - 4px)` }} />
                             )}
                             {/* Hover tooltip */}
-                            {hovered?.segIdx === i && (
-                                <div
-                                    className="pointer-events-none absolute z-50 bottom-full mb-3 px-3 py-1.5 bg-slate-700 text-white text-xs font-medium rounded-lg shadow-xl whitespace-nowrap"
-                                    style={{ left: `calc(${(seg.inPct + seg.outPct) / 2}% - 70px)` }}
-                                >
-                                    {tipLabel}
-                                    {/* Arrow */}
-                                    <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-x-[5px] border-x-transparent border-t-[5px] border-t-slate-700" />
+                            {hovered === i && (
+                                <div className="pointer-events-none absolute z-50 bottom-full mb-3 px-3 py-1.5 bg-slate-800 text-white text-xs font-medium rounded-lg shadow-xl whitespace-nowrap"
+                                    style={{ left: `calc(${(seg.inPct + seg.outPct) / 2}% - 70px)` }}>
+                                    In {inLabel} → {outLabel}
+                                    <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-x-[5px] border-x-transparent border-t-[5px] border-t-slate-800" />
                                 </div>
                             )}
                         </div>
@@ -371,28 +354,83 @@ function WfhModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () =
     );
 }
 
-/* ─── Location Map Modal ────────────────────────────────────── */
-function LocationModal({ lat, lng, label, onClose }: { lat: number; lng: number; label: string; onClose: () => void; }) {
+/* ─── Punch Location Modal (multi-pin) ─────────────────────── */
+interface PunchPin { label: string; type: 'in' | 'out'; lat: number; lng: number; }
+function PunchLocationModal({ sessions, dateLabel, onClose }: {
+    sessions: AttendanceSession[];
+    dateLabel: string;
+    onClose: () => void;
+}) {
+    // Build ordered list of all punches
+    const pins: PunchPin[] = [];
+    sessions.forEach(s => {
+        if (s.clockInLocation)  pins.push({ label: '', type: 'in',  lat: s.clockInLocation.lat,  lng: s.clockInLocation.lng });
+        if (s.clockOutLocation) pins.push({ label: '', type: 'out', lat: s.clockOutLocation.lat, lng: s.clockOutLocation.lng });
+    });
+    pins.forEach((p, i) => { p.label = String(i + 1); });
+
+    const [active, setActive] = useState<number>(0);
+
+    if (pins.length === 0) return null;
+
+    const current = pins[active];
+    const pad = 0.004;
+    const allLats = pins.map(p => p.lat);
+    const allLngs = pins.map(p => p.lng);
+    const minLat  = Math.min(...allLats) - pad;
+    const maxLat  = Math.max(...allLats) + pad;
+    const minLng  = Math.min(...allLngs) - pad;
+    const maxLng  = Math.max(...allLngs) + pad;
+
+    const mapSrc = pins.length === 1
+        ? `https://www.openstreetmap.org/export/embed.html?bbox=${current.lng - pad}%2C${current.lat - pad}%2C${current.lng + pad}%2C${current.lat + pad}&layer=mapnik&marker=${current.lat}%2C${current.lng}`
+        : `https://www.openstreetmap.org/export/embed.html?bbox=${minLng}%2C${minLat}%2C${maxLng}%2C${maxLat}&layer=mapnik&marker=${current.lat}%2C${current.lng}`;
+
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+                {/* Header */}
                 <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
                     <div className="flex items-center gap-2">
                         <MapPin size={18} className="text-amber-600" />
-                        <h3 className="text-sm font-semibold text-slate-900">{label}</h3>
+                        <h3 className="text-sm font-semibold text-slate-900">Punch Locations — {dateLabel}</h3>
                     </div>
                     <button onClick={onClose} className="p-1.5 hover:bg-slate-100 rounded-lg transition"><X size={18} className="text-slate-500" /></button>
                 </div>
+
+                {/* Numbered punch legend */}
+                <div className="flex flex-wrap gap-2 px-5 py-3 bg-slate-50 border-b border-slate-100">
+                    {pins.map((p, i) => (
+                        <button key={i} onClick={() => setActive(i)}
+                            className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition ${
+                                active === i
+                                    ? p.type === 'in' ? 'bg-teal-500 text-white border-teal-500' : 'bg-rose-500 text-white border-rose-500'
+                                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
+                            }`}>
+                            <span className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold"
+                                style={{ background: active === i ? 'rgba(255,255,255,0.3)' : p.type === 'in' ? '#14b8a6' : '#f43f5e', color: 'white' }}>
+                                {p.label}
+                            </span>
+                            {p.type === 'in' ? 'Clock-In' : 'Clock-Out'}
+                        </button>
+                    ))}
+                </div>
+
+                {/* Coords bar */}
                 <div className="flex items-center gap-4 px-5 py-2 bg-slate-50 border-b border-slate-100 text-xs text-slate-500">
-                    <span>Lat: <strong className="text-slate-700">{lat.toFixed(6)}</strong></span>
-                    <span>Lng: <strong className="text-slate-700">{lng.toFixed(6)}</strong></span>
-                    <a href={`https://www.google.com/maps?q=${lat},${lng}`} target="_blank" rel="noopener noreferrer"
-                        className="ml-auto text-amber-600 hover:underline font-medium">Open in Google Maps ↗</a>
+                    <span>Pin <strong className="text-slate-700">#{active + 1}</strong></span>
+                    <span>Lat: <strong className="text-slate-700">{current.lat.toFixed(6)}</strong></span>
+                    <span>Lng: <strong className="text-slate-700">{current.lng.toFixed(6)}</strong></span>
+                    <a href={`https://www.google.com/maps?q=${current.lat},${current.lng}`} target="_blank" rel="noopener noreferrer"
+                        className="ml-auto text-amber-600 hover:underline font-medium">Open in Maps ↗</a>
                 </div>
-                <div className="w-full h-72">
-                    <iframe title="Location" width="100%" height="100%" className="border-0"
-                        src={`https://www.openstreetmap.org/export/embed.html?bbox=${lng - 0.005}%2C${lat - 0.005}%2C${lng + 0.005}%2C${lat + 0.005}&layer=mapnik&marker=${lat}%2C${lng}`} />
+
+                {/* Map */}
+                <div className="w-full h-64">
+                    <iframe key={active} title="Punch location" width="100%" height="100%" className="border-0"
+                        src={mapSrc} />
                 </div>
+
                 <div className="flex justify-end px-5 py-3 border-t border-slate-100">
                     <button onClick={onClose} className="px-4 py-2 bg-slate-100 text-slate-700 text-sm rounded-lg hover:bg-slate-200 transition font-medium">Close</button>
                 </div>
@@ -417,7 +455,7 @@ export default function AttendancePage() {
 
     // Modals
     const [logPopupId, setLogPopupId] = useState<string | null>(null);
-    const [locationModal, setLocationModal] = useState<{ lat: number; lng: number; label: string } | null>(null);
+    const [locationModal, setLocationModal] = useState<{ sessions: AttendanceSession[]; dateLabel: string } | null>(null);
     const [showPolicy, setShowPolicy] = useState(false);
     const [showWfhModal, setShowWfhModal] = useState(false);
 
@@ -741,7 +779,7 @@ export default function AttendancePage() {
                                     const firstSession = log.sessions?.[0];
                                     const late  = firstSession ? lateMinutes(firstSession.clockInTime) : null;
                                     const isFullDay = log.totalHours >= SHIFT_DURATION_H - 0.5;
-                                    const hasLocation = log.sessions.some(s => s.clockInLocation);
+                                    const hasLocation = log.sessions.some(s => s.clockInLocation || s.clockOutLocation);
 
                                     if (sunday) {
                                         return (
@@ -784,11 +822,8 @@ export default function AttendancePage() {
                                                                 </div>
                                                                 {hasLocation && (
                                                                     <button
-                                                                        onClick={() => {
-                                                                            const s = log.sessions.find(s => s.clockInLocation);
-                                                                            if (s?.clockInLocation) setLocationModal({ lat: s.clockInLocation.lat, lng: s.clockInLocation.lng, label: `Clock-in — ${dateLabel}` });
-                                                                        }}
-                                                                        title="View clock-in location"
+                                                                        onClick={() => setLocationModal({ sessions: log.sessions, dateLabel })}
+                                                                        title="View punch locations"
                                                                         className="flex-shrink-0 p-1 hover:bg-amber-50 rounded transition"
                                                                     >
                                                                         <MapPin size={14} className="text-amber-500" />
@@ -975,8 +1010,11 @@ export default function AttendancePage() {
         {showPolicy   && <PolicyModal onClose={() => setShowPolicy(false)} />}
         {showWfhModal && <WfhModal   onClose={() => setShowWfhModal(false)} onSuccess={fetchData} />}
         {locationModal && (
-            <LocationModal lat={locationModal.lat} lng={locationModal.lng}
-                label={locationModal.label} onClose={() => setLocationModal(null)} />
+            <PunchLocationModal
+                sessions={locationModal.sessions}
+                dateLabel={locationModal.dateLabel}
+                onClose={() => setLocationModal(null)}
+            />
         )}
         </>
     );
