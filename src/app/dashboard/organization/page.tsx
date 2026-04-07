@@ -56,6 +56,39 @@ export default function OrganizationPage() {
     });
     const isAdmin = (session?.user as any)?.role === 'admin';
 
+    // ── Dashboard metrics state ──
+    const [metrics, setMetrics] = useState({ totalEmployees: 0, presentToday: 0, onLeave: 0 });
+    const [metricsLoading, setMetricsLoading] = useState(false);
+
+    const fetchMetrics = async () => {
+        setMetricsLoading(true);
+        try {
+            const [teamRes, dashRes] = await Promise.all([
+                fetch('/api/team'),
+                fetch('/api/dashboard'),
+            ]);
+            const teamData = teamRes.ok ? await teamRes.json() : { team: [] };
+            const dashData = dashRes.ok ? await dashRes.json() : { onLeave: [], workingRemotely: [] };
+
+            const allTeam: any[] = teamData.team || [];
+            const activeTeam = allTeam.filter((m: any) => !m.isExited);
+            const presentToday = allTeam.filter((m: any) =>
+                m.todayStatus === 'in' || m.todayStatus === 'out'
+            ).length;
+
+            setMetrics({
+                totalEmployees: activeTeam.length,
+                presentToday,
+                onLeave: (dashData.onLeave || []).length,
+            });
+        } catch (e) { console.error(e); }
+        finally { setMetricsLoading(false); }
+    };
+
+    useEffect(() => {
+        if (isAdmin) fetchMetrics();
+    }, [isAdmin]);
+
     // ── Reports state ──
     const todayStr = new Date().toISOString().slice(0, 10);
     const firstOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10);
@@ -242,17 +275,23 @@ export default function OrganizationPage() {
                                 <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-6">
                                     <Users size={24} className="text-blue-600 mb-2" />
                                     <p className="text-slate-600 text-sm mb-1">Total Employees</p>
-                                    <p className="text-3xl font-bold text-slate-900">5</p>
+                                    <p className="text-3xl font-bold text-slate-900">
+                                        {metricsLoading ? '…' : metrics.totalEmployees}
+                                    </p>
                                 </div>
                                 <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-6">
                                     <Building2 size={24} className="text-green-600 mb-2" />
                                     <p className="text-slate-600 text-sm mb-1">Present Today</p>
-                                    <p className="text-3xl font-bold text-slate-900">0</p>
+                                    <p className="text-3xl font-bold text-slate-900">
+                                        {metricsLoading ? '…' : metrics.presentToday}
+                                    </p>
                                 </div>
                                 <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-6">
                                     <Calendar size={24} className="text-orange-600 mb-2" />
                                     <p className="text-slate-600 text-sm mb-1">On Leave</p>
-                                    <p className="text-3xl font-bold text-slate-900">0</p>
+                                    <p className="text-3xl font-bold text-slate-900">
+                                        {metricsLoading ? '…' : metrics.onLeave}
+                                    </p>
                                 </div>
                             </div>
 

@@ -48,17 +48,20 @@ export async function POST(request: NextRequest) {
         // Calculate number of leave days
         const diffTime = Math.abs(end.getTime() - start.getTime());
         const leaveDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
-
-        // Check leave balance
         const year = start.getFullYear();
-        const balance = await getOrCreateBalance(user.id, year);
-        const available = balance.totalLeaves + balance.carriedForward - balance.usedLeaves;
 
-        if (leaveDays > available) {
-            return NextResponse.json(
-                { error: `Insufficient leave balance. Available: ${available}, Requested: ${leaveDays}` },
-                { status: 400 }
-            );
+        // WFH is not a leave — skip balance check
+        const isWFH = leaveType === 'wfh';
+
+        if (!isWFH) {
+            const balance = await getOrCreateBalance(user.id, year);
+            const available = balance.totalLeaves + balance.carriedForward - balance.usedLeaves;
+            if (leaveDays > available) {
+                return NextResponse.json(
+                    { error: `Insufficient leave balance. Available: ${available}, Requested: ${leaveDays}` },
+                    { status: 400 }
+                );
+            }
         }
 
         const leaveRequest = await LeaveRequest.create({
