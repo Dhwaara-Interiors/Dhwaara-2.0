@@ -28,7 +28,6 @@ const SHIFT_DURATION_H = 9;
 const SHIFT_START_MIN = SHIFT_START_H * 60 + SHIFT_START_M; // 570
 const SHIFT_END_MIN   = SHIFT_END_H   * 60 + SHIFT_END_M;   // 1110
 const SHIFT_TOTAL_MIN = SHIFT_END_MIN - SHIFT_START_MIN;     // 540
-const RULER_TICKS     = 24; // tick marks across the ruler
 
 interface AttendanceSession {
     _id?: string;
@@ -83,76 +82,118 @@ function formatLate(minutes: number): string {
 }
 function isSunday(dateStr: string): boolean { return new Date(dateStr).getDay() === 0; }
 
-/* ─── Ruler Attendance Visual ───────────────────────────────── */
-/** Convert absolute timestamp to % on the shift ruler (clamped 0-100) */
-function toRulerPct(timeStr: string, nowFallback?: boolean): number {
-    const t = toIST(nowFallback ? new Date() : timeStr);
-    const min = t.getHours() * 60 + t.getMinutes();
-    return Math.max(0, Math.min(100, ((min - SHIFT_START_MIN) / SHIFT_TOTAL_MIN) * 100));
+/* ─── Attendance Timeline (improved) ────────────────────────── */
+const RANGE_START_MIN = SHIFT_START_MIN - 60;  // 8:30 AM
+const RANGE_END_MIN   = SHIFT_END_MIN   + 90;  // 8:00 PM
+const RANGE_WIDTH_MIN = RANGE_END_MIN - RANGE_START_MIN;
+
+function toTimeMins(timeStr: string, useNow?: boolean): number {
+    const t = toIST(useNow ? new Date() : timeStr);
+    return t.getHours() * 60 + t.getMinutes();
 }
 
-interface RulerSegment { inPct: number; outPct: number; }
-function sessionSegments(log: AttendanceLog): RulerSegment[] {
-    return log.sessions.map(s => {
-        const inPct  = toRulerPct(s.clockInTime);
-        const outPct = s.clockOutTime
-            ? toRulerPct(s.clockOutTime)
-            : toRulerPct('', true); // live current time
-        return { inPct, outPct: Math.max(inPct + 0.8, outPct) };
-    });
+function toTimelinePct(mins: number): number {
+    return Math.max(0, Math.min(100, ((mins - RANGE_START_MIN) / RANGE_WIDTH_MIN) * 100));
 }
+
+const HOUR_LABELS = [9, 12, 15, 18].filter(
+    h => h * 60 >= RANGE_START_MIN && h * 60 <= RANGE_END_MIN
+);
 
 function AttendanceRuler({ log }: { log: AttendanceLog }) {
-    const segs = sessionSegments(log);
-    const [hovered, setHovered] = useState<number | null>(null);
-    return (
-        <div className="flex items-center gap-2 w-full">
-            <div className="relative flex-1 h-4 bg-slate-100 rounded overflow-visible" style={{ minWidth: 120 }}>
-                {/* Tick marks */}
-                <div className="absolute inset-0 flex items-end pointer-events-none">
-                    {Array.from({ length: RULER_TICKS }).map((_, i) => (
-                        <div key={i} className="absolute bottom-0 w-px bg-slate-300"
-                            style={{ left: `${(i / (RULER_TICKS - 1)) * 100}%`, height: i % 6 === 0 ? '70%' : '40%' }} />
-                    ))}
-                </div>
+    const [tooltip, setTooltip] = useState<{ text: string; cx: number } | null>(null);
 
-                {/* Session bars — gaps between sessions show as raw ruler */}
+    interface Seg { inMins: number; outMins: number; active: boolean; label: string; }
+    const segs: Seg[] = log.sessions.map(s => {
+        const inMins  = toTimeMins(s.clockInTime);
+        const outMins = s.clockOutTime
+            ? toTimeMins(s.clockOutTime)
+            : Math.min(toTimeMins('', true), RANGE_END_MIN);
+        return {
+            inMins,
+            outMins: Math.max(inMins + 2, outMins),
+            active: !s.clockOutTime,
+            label: `${formatTimeShort(s.clockInTime)} → ${s.clockOutTime ? formatTimeShort(s.clockOutTime) : 'Active'}`,
+        };
+    });
+
+    // Hour grid positions
+    const hourMins: number[] = [];
+    for (let h = Math.ceil(RANGE_START_MIN / 60); h <= Math.floor(RANGE_END_MIN / 60); h++) {
+        hourMins.push(h * 60);
+    }
+
+    return (
+        <div className="w-full" onMouseLeave={() => setTooltip(null)}>
+            {/* Timeline bar */}
+            <div className="relative h-5 bg-slate-100 rounded overflow-hidden border border-slate-200">
+                {/* Dashed hour grid lines */}
+                {hourMins.map(hm => (
+                    <div key={hm}
+                        className="absolute top-0 h-full border-l border-dashed border-slate-300/60"
+                        style={{ left: `${toTimelinePct(hm)}%` }}
+                    />
+                ))}
+
+                {/* Break gaps — lighter overlay between pairs */}
+                {segs.length > 1 && segs.slice(0, -1).map((seg, i) => {
+                    const next = segs[i + 1];
+                    if (seg.active || next.inMins <= seg.outMins) return null;
+                    const left  = toTimelinePct(seg.outMins);
+                    const right = toTimelinePct(next.inMins);
+                    const w = right - left;
+                    if (w <= 0) return null;
+                    return (
+                        <div key={`gap-${i}`}
+                            className="absolute top-0 bottom-0 bg-slate-200/70 cursor-default"
+                            style={{ left: `${left}%`, width: `${w}%` }}
+                            onMouseEnter={e => {
+                                const rect = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect();
+                                setTooltip({ text: `Break: ${formatTimeShort(log.sessions[i].clockOutTime!)} → ${formatTimeShort(log.sessions[i + 1].clockInTime)}`, cx: left + w / 2 });
+                            }}
+                        />
+                    );
+                })}
+
+                {/* Work segments */}
                 {segs.map((seg, i) => {
-                    const s = log.sessions[i];
-                    const inLabel  = formatTimeShort(s.clockInTime);
-                    const outLabel = s.clockOutTime ? formatTimeShort(s.clockOutTime) : 'Active';
-                    const widthPct = Math.max(0.8, seg.outPct - seg.inPct);
+                    const left = toTimelinePct(seg.inMins);
+                    const w    = Math.max(0.5, toTimelinePct(seg.outMins) - left);
                     return (
                         <div key={i}
-                            onMouseEnter={() => setHovered(i)}
-                            onMouseLeave={() => setHovered(null)}
-                        >
-                            {/* Teal filled bar for this session */}
-                            <div
-                                className="absolute top-0 h-full bg-teal-500 opacity-90 cursor-pointer hover:opacity-100 transition-opacity"
-                                style={{
-                                    left: `${seg.inPct}%`,
-                                    width: `${widthPct}%`,
-                                    borderRadius: 3,
-                                }}
-                            />
-                            {/* Clock-in marker */}
-                            <div className="absolute bottom-full mb-0.5 w-0 h-0 border-x-[4px] border-x-transparent border-b-[5px] border-b-teal-600"
-                                style={{ left: `calc(${seg.inPct}% - 4px)` }} />
-                            {/* Clock-out marker */}
-                            {s.clockOutTime && (
-                                <div className="absolute bottom-full mb-0.5 w-0 h-0 border-x-[4px] border-x-transparent border-b-[5px] border-b-slate-400"
-                                    style={{ left: `calc(${seg.outPct}% - 4px)` }} />
-                            )}
-                            {/* Hover tooltip */}
-                            {hovered === i && (
-                                <div className="pointer-events-none absolute z-50 bottom-full mb-3 px-3 py-1.5 bg-slate-800 text-white text-xs font-medium rounded-lg shadow-xl whitespace-nowrap"
-                                    style={{ left: `calc(${(seg.inPct + seg.outPct) / 2}% - 70px)` }}>
-                                    In {inLabel} → {outLabel}
-                                    <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-x-[5px] border-x-transparent border-t-[5px] border-t-slate-800" />
-                                </div>
-                            )}
-                        </div>
+                            className={`absolute top-0 bottom-0 cursor-default transition-opacity ${
+                                seg.active
+                                    ? 'bg-teal-400 animate-pulse'
+                                    : 'bg-teal-500 hover:bg-teal-600'
+                            }`}
+                            style={{ left: `${left}%`, width: `${w}%` }}
+                            onMouseEnter={() => setTooltip({ text: seg.label, cx: left + w / 2 })}
+                        />
+                    );
+                })}
+
+                {/* Hover tooltip */}
+                {tooltip && (
+                    <div
+                        className="pointer-events-none absolute z-50 bottom-full mb-2 px-2.5 py-1 bg-slate-800 text-white text-[11px] font-medium rounded-lg shadow-xl whitespace-nowrap -translate-x-1/2"
+                        style={{ left: `${tooltip.cx}%` }}
+                    >
+                        {tooltip.text}
+                        <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-x-[4px] border-x-transparent border-t-[4px] border-t-slate-800" />
+                    </div>
+                )}
+            </div>
+
+            {/* Hour labels below */}
+            <div className="relative h-3 mt-0.5">
+                {HOUR_LABELS.map(h => {
+                    const pos = toTimelinePct(h * 60);
+                    const label = h > 12 ? `${h - 12}p` : h === 12 ? '12p' : `${h}a`;
+                    return (
+                        <span key={h}
+                            className="absolute text-[8px] text-slate-400 -translate-x-1/2 leading-none"
+                            style={{ left: `${pos}%` }}
+                        >{label}</span>
                     );
                 })}
             </div>
@@ -865,13 +906,10 @@ export default function AttendancePage() {
 
                                             {/* Log */}
                                             <td className="px-4 py-3 text-right relative">
-                                                <div className="flex items-center justify-end gap-1.5">
-                                                    <LogStatus log={log} />
-                                                    <button onClick={() => setLogPopupId(logPopupId === log._id ? null : log._id)}
-                                                        className="p-1 hover:bg-slate-100 rounded-full transition">
-                                                        <Info size={15} className="text-amber-500" />
-                                                    </button>
-                                                </div>
+                                                <button onClick={() => setLogPopupId(logPopupId === log._id ? null : log._id)}
+                                                    className="p-1 hover:bg-slate-100 rounded-full transition">
+                                                    <Info size={15} className="text-amber-500" />
+                                                </button>
                                                 {logPopupId === log._id && (
                                                     <LogPopup log={log} onClose={() => setLogPopupId(null)} />
                                                 )}

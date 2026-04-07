@@ -140,7 +140,9 @@ export default function InboxPage() {
                                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
                                     <div>
                                         <p className="text-xs text-slate-500">Type</p>
-                                        <p className="font-medium text-slate-700 capitalize">{leave.leaveType}</p>
+                                        <p className="font-medium text-slate-700 capitalize">
+                                            {leave.leaveType === 'wfh' ? 'WFH' : leave.leaveType.charAt(0).toUpperCase() + leave.leaveType.slice(1)}
+                                        </p>
                                     </div>
                                     <div>
                                         <p className="text-xs text-slate-500">From</p>

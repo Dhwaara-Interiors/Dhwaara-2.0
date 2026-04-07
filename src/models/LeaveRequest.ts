@@ -4,7 +4,7 @@ export interface ILeaveRequest extends Document {
     userId: mongoose.Types.ObjectId;
     startDate: Date;
     endDate: Date;
-    leaveType: 'casual' | 'sick' | 'personal';
+    leaveType: 'casual' | 'sick' | 'personal' | 'wfh';
     reason: string;
     status: 'pending' | 'approved' | 'rejected';
     reviewedBy?: mongoose.Types.ObjectId;
@@ -30,7 +30,7 @@ const LeaveRequestSchema = new Schema<ILeaveRequest>(
         },
         leaveType: {
             type: String,
-            enum: ['casual', 'sick', 'personal'],
+            enum: ['casual', 'sick', 'personal', 'wfh'],
             default: 'casual',
         },
         reason: {
