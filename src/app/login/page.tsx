@@ -117,18 +117,18 @@ function LoginForm() {
                         </button>
                     </form>
 
-                    <div className="mt-6 text-center">
+                    {/* <div className="mt-6 text-center">
                         <p className="text-slate-600 text-xs">Demo: admin@interior.com / password123</p>
-                    </div>
+                    </div> */}
                 </div>
 
                 <div className="mt-4 text-center">
-                    <button
+                    {/* <button
                         onClick={handleSeedDatabase}
                         className="text-xs text-slate-500 hover:text-amber-600 underline transition"
                     >
                         Seed Database (First Time Setup)
-                    </button>
+                    </button> */}
                 </div>
             </div>
         </div>
