@@ -96,10 +96,16 @@ export default function EmployeeProfilePage() {
     const [activeTab, setActiveTab] = useState<'summary' | 'timeline' | 'attendance'>('summary');
 
     const isAdmin = (session?.user as any)?.role === 'admin';
+    const currentUserId = (session?.user as any)?.id;
     const [exitLoading, setExitLoading] = useState(false);
 
     const markAsExit = async () => {
         if (!profile) return;
+        // Prevent admin from marking themselves as exited
+        if (profile._id === currentUserId) {
+            alert('You cannot mark your own account as exited.');
+            return;
+        }
         if (!confirm(`Mark ${profile.name} as Exited? This cannot be undone.`)) return;
         setExitLoading(true);
         try {
@@ -190,8 +196,8 @@ export default function EmployeeProfilePage() {
                 )}
                 <span className="flex items-center gap-1.5"><Hash size={14} className="text-slate-400" />{profile.employeeId}</span>
                 <span className={`px-3 py-0.5 rounded-full text-xs font-medium ${status.bg}`}>{status.label}</span>
-                {/* Mark as Exit button — admin only, only if not already exited */}
-                {isAdmin && !profile.isExited && (
+                {/* Mark as Exit button — admin only, only if not already exited, and not their own account */}
+                {isAdmin && !profile.isExited && profile._id !== currentUserId && (
                     <button
                         onClick={markAsExit}
                         disabled={exitLoading}

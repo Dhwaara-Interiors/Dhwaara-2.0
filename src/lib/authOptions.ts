@@ -21,6 +21,7 @@ export const authOptions: AuthOptions = {
                 const user = await User.findOne({
                     email: credentials.email.toLowerCase(),
                     isActive: true,
+                    isExited: { $ne: true },
                 }).select('+password');
 
                 if (!user) {
@@ -49,12 +50,18 @@ export const authOptions: AuthOptions = {
         maxAge: 30 * 24 * 60 * 60, // 30 days
     },
     callbacks: {
-        async jwt({ token, user }) {
+        async jwt({ token, user, trigger, session }) {
             if (user) {
                 token.id = user.id;
                 token.role = (user as any).role;
                 token.employeeId = (user as any).employeeId;
                 token.mustChangePassword = (user as any).mustChangePassword;
+            }
+            // Handle session.update() calls — e.g. after forced password change
+            if (trigger === 'update' && session !== undefined) {
+                if (typeof session.mustChangePassword === 'boolean') {
+                    token.mustChangePassword = session.mustChangePassword;
+                }
             }
             return token;
         },
