@@ -84,8 +84,16 @@ export async function PATCH(
     { params }: { params: { id: string } }
 ) {
     try {
-        await requireAdmin();
+        const adminUser = await requireAdmin();
         await dbConnect();
+
+        // Prevent admin from marking their own account as exited
+        if (adminUser.id === params.id) {
+            return NextResponse.json(
+                { error: 'You cannot mark your own account as exited' },
+                { status: 403 }
+            );
+        }
 
         const user = await User.findByIdAndUpdate(
             params.id,

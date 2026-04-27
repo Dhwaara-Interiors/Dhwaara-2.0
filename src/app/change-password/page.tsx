@@ -2,12 +2,10 @@
 
 import { useState } from 'react';
 import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
 import { Lock, Eye, EyeOff, Check, X as XIcon } from 'lucide-react';
 
 export default function ChangePasswordPage() {
     const { data: session, update } = useSession();
-    const router = useRouter();
     const [currentPassword, setCurrentPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -54,10 +52,10 @@ export default function ChangePasswordPage() {
 
             const data = await res.json();
             if (res.ok) {
-                // Update session to remove mustChangePassword
+                // Update the JWT session so mustChangePassword is cleared
                 await update({ mustChangePassword: false });
-                // Redirect to dashboard with welcome message
-                router.push('/dashboard?welcome=1');
+                // Use a hard redirect so the middleware re-reads the fresh token
+                window.location.href = mustChange ? '/dashboard?welcome=1' : '/dashboard';
             } else {
                 setError(data.error);
             }
