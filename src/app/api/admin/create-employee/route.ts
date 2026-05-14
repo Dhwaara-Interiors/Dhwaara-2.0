@@ -18,8 +18,8 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Check duplicate email
-        const existing = await User.findOne({ email: email.toLowerCase() });
+        // Check duplicate email — allow reuse if previous user was marked as exited
+        const existing = await User.findOne({ email: email.toLowerCase(), isExited: { $ne: true } });
         if (existing) {
             return NextResponse.json({ error: 'User with this email already exists' }, { status: 409 });
         }

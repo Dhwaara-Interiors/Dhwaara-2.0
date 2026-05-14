@@ -95,6 +95,15 @@ export async function PATCH(
             );
         }
 
+        // Find the user first to get their current email
+        const targetUser = await User.findById(params.id);
+        if (!targetUser) {
+            return NextResponse.json({ error: 'User not found' }, { status: 404 });
+        }
+
+        // Suffix email with _exited_<timestamp> to free up the unique email slot for future reuse
+        const exitedEmail = `${targetUser.email}_exited_${Date.now()}`;
+
         const user = await User.findByIdAndUpdate(
             params.id,
             {
@@ -102,6 +111,7 @@ export async function PATCH(
                     isExited: true,
                     isActive: false,
                     exitDate: new Date(),
+                    email: exitedEmail,
                 },
             },
             { new: true }
