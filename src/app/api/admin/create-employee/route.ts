@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
         await requireAdmin();
         await dbConnect();
 
-        const { name, email, dateOfBirth, department, designation, role, phone } = await request.json();
+        const { name, email, dateOfBirth, joinDate, department, designation, role, phone } = await request.json();
 
         if (!name || !email || !dateOfBirth) {
             return NextResponse.json(
@@ -46,6 +46,7 @@ export async function POST(request: NextRequest) {
             designation: designation || '',
             phone: phone || '',
             dateOfBirth: dob,
+            joinDate: joinDate ? new Date(joinDate) : new Date(),
             mustChangePassword: true,
             isActive: true,
         });
